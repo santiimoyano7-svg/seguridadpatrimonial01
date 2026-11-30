@@ -440,17 +440,8 @@ break;
             }
 
             break;
-
-        default:
-
-            cargarModuloSimple(
-                "SP360",
-                "Módulo no encontrado"
-            );
-
-            break;
-
-          case "libroGuardia":
+          
+case "libroGuardia":
 
     if (
         typeof cargarModuloLibroGuardia ===
@@ -469,6 +460,15 @@ break;
     }
 
     break;
+          
+        default:
+
+            cargarModuloSimple(
+                "SP360",
+                "Módulo no encontrado"
+            );
+
+            break;
 
     }
 
