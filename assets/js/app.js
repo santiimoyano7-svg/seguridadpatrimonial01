@@ -450,6 +450,26 @@ break;
 
             break;
 
+          case "libroGuardia":
+
+    if (
+        typeof cargarModuloLibroGuardia ===
+        "function"
+    ) {
+
+        cargarModuloLibroGuardia();
+
+    } else {
+
+        cargarModuloSimple(
+            "📓 Libro de Guardia",
+            "Módulo en desarrollo"
+        );
+
+    }
+
+    break;
+
     }
 
 }
