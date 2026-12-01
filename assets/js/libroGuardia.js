@@ -249,17 +249,15 @@ let timeline = "";
 
         <br>
 
-        <div class="card">
+        <button
+    class="btn btn-success"
+    onclick="
+        abrirNuevoRegistroGuardia()
+    ">
 
-            <button
-               class="btn btn-success"
-                onclick="
-abrirNuevoRegistroGuardia()
-"
+    ➕ Nuevo Registro
 
-               ➕ Nuevo Registro
-
-            </button>
+</button>
 
             <br><br>
 
