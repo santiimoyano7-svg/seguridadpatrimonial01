@@ -259,7 +259,7 @@ abrirNuevoRegistroGuardia()
 
                ➕ Nuevo Registro
 
-            <button>
+            </button>
 
             <br><br>
 
