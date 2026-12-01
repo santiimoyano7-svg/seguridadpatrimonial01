@@ -970,3 +970,55 @@ function guardarSeguimientoNovedad(id){
     verNovedad(id);
 
 }
+
+/* ==========================
+   NOVEDADES POR MES
+========================== */
+
+function obtenerNovedadesMes(
+    mes,
+    anio
+){
+
+    return novedadesSP360.filter(
+        novedad => {
+
+            if(
+                !novedad.fecha
+            ){
+                return false;
+            }
+
+            const partes =
+                novedad.fecha.split("/");
+
+            if(
+                partes.length !== 3
+            ){
+                return false;
+            }
+
+            const mesNovedad =
+                parseInt(
+                    partes[1]
+                );
+
+            const anioNovedad =
+                parseInt(
+                    partes[2]
+                );
+
+            return (
+
+                mesNovedad === mes
+
+                &&
+
+                anioNovedad === anio
+
+            );
+
+        }
+    );
+
+}
