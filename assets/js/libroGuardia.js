@@ -135,11 +135,11 @@ function cargarModuloLibroGuardia(){
 
     let registros =
 
-        libroGuardiaSP360
-       .slice()
-        .reverse()
+    libroGuardiaSP360
+    .slice()
+    .reverse();
 
-    let timeline = "";
+let timeline = "";
 
     registros.forEach(
 
@@ -165,15 +165,15 @@ function cargarModuloLibroGuardia(){
 
                    <strong>
 
-                      [${registro.modulo}]
+                      [${registro.modulo}
 
                     </strong>
                     <br><br>
 
-                   ${registro.titulo}]
+                   ${registro.titulo}
                     <hr>
 
-                   ${registro.descripcion}]
+                   ${registro.descripcion}
 
                     <br><br>
 
@@ -254,8 +254,8 @@ function cargarModuloLibroGuardia(){
             <button
                class="btn btn-success"
                 onclick="
-              abrirNuevoRegistroGuardias)
-                ">
+abrirNuevoRegistroGuardia()
+"
 
                ➕ Nuevo Registro
 
@@ -300,8 +300,8 @@ function abrirNuevoRegistroGuardia(){
     content.innerHTML = `
 
         <h2>
-           ➕ Nuevo Registro
-        <h2>
+   ➕ Nuevo Registro
+</h2>
 
         <div class="card">
 
@@ -310,7 +310,7 @@ function abrirNuevoRegistroGuardia(){
                 placeholder="
 Título">
 
-           *<textarea
+           <textarea
                 id="descripcion_guardia"
                 placeholder="
 Descripción">
