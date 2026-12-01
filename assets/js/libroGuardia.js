@@ -165,7 +165,7 @@ let timeline = "";
 
                    <strong>
 
-                      [${registro.modulo}
+                      [${registro.modulo}]
 
                     </strong>
                     <br><br>
@@ -249,8 +249,31 @@ let timeline = "";
 
         <br>
 
-        <button
-    class="btn btn-success"
+<div class="card">
+
+    <button
+        class="btn btn-success"
+        onclick="
+            abrirNuevoRegistroGuardia()
+        ">
+
+        ➕ Nuevo Registro
+
+    </button>
+
+    <br><br>
+
+    <input
+        id="buscar_guardia"
+        placeholder="Buscar registros"
+        onkeyup="
+            filtrarLibroGuardia()
+        ">
+
+</div>
+
+<br>
+
     onclick="
         abrirNuevoRegistroGuardia()
     ">
