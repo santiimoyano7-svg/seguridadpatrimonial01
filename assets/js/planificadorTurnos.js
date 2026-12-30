@@ -319,3 +319,299 @@ function obtenerHorarioPlanificador(tipo) {
     return horariosPlanificador[tipo] || null;
 
 }
+
+/* ==========================
+   BLOQUE 2
+   VACACIONES Y FRANCOS
+========================== */
+
+/* ==========================
+   VACACIONES PROGRAMADAS
+========================== */
+
+const vacacionesProgramadasSP*60 = *
+
+    {
+        personaId: "BAG001",
+        inicio: "2027-01-04",
+        fin: "2027-01-31"
+    },
+
+    {
+        personaId: "BAG004",
+        inicio: "2026-12-07",
+        fin: "2027-01-10"
+    },
+
+    {
+        personaId: "BAG003",
+        inicio: "2027-02-07",
+        fin: "2027-03-13"
+    },
+
+    {
+        personaId: "BAG002",
+        inicio: "2027-03-15",
+        fin: "2027-04-12"
+    },
+
+    {
+        personaId: "SEG003",
+        inicio: "2027-01-01",
+        fin: "2027-01-14"
+    },
+
+    {
+        personaId: "SEG003",
+        inicio: "2027-09-01",
+        fin: "2027-09-14"
+    },
+
+    {
+        personaId: "SEG004",
+        inicio: "2027-02-15",
+        fin: "2027-02-21"
+    },
+
+    {
+        personaId: "SEG004",
+        inicio: "2027-06-01",
+        fin: "2027-06-07"
+    },
+
+    {
+        personaId: "SEG001",
+        inicio: "2027-01-22",
+        fin: "2027-01-28"
+    },
+
+    {
+        personaId: "SEG001",
+        inicio: "2027-06-08",
+        fin: "2027-06-21"
+    },
+
+    {
+        personaId: "SEG002",
+        inicio: "2026-12-01",
+        fin: "2026-12-07"
+    },
+
+    {
+        personaId: "SEG002",
+        inicio: "2027-02-01",
+        fin: "2027-02-14"
+    },
+
+    {
+        personaId: "SEG002",
+        inicio: "2027-04-15",
+        fin: "2027-04-21"
+    },
+
+    {
+        personaId: "SEG005",
+        inicio: "2027-08-08",
+        fin: "2027-08-21"
+    },
+
+    {
+        personaId: "SEG005",
+        inicio: "2027-10-01",
+        fin: "2027-10-07"
+    }
+
+];
+
+/* ==========================
+   COMPROBAR VACACIONES
+========================== */
+
+function estaDeVacacionesSP360(
+    personaId,
+    fecha
+) {
+
+    return vacacionesProgramadasSP360.some(
+        vacaciones => {
+
+            return (
+                vacaciones.personaId === personaId &&
+                fecha >= vacaciones.inicio &&
+                fecha <= vacaciones.fin
+            );
+
+        }
+    );
+
+}
+
+/* ==========================
+   LICENCIAS ESPECIALES
+========================== */
+
+let licenciasEspecialesSP360 = JSON.parse(
+    localStorage.getItem(
+        "sp360_licencias_especiales"
+    )
+) || [];
+
+/* ==========================
+   GUARDAR LICENCIAS
+========================== */
+
+function guardarLicenciasEspecialesSP360() {
+
+    localStorage.setItem(
+        "sp360_licencias_especiales",
+        JSON.stringify(
+            licenciasEspecialesSP360
+        )
+    );
+
+}
+
+/* ==========================
+   REGISTRAR LICENCIA
+========================== */
+
+function registrarLicenciaEspecialSP360({
+    personaId,
+    fecha,
+    codigo,
+    motivo
+}) {
+
+    if (!["DV", "V"].includes(codigo)) {
+        alert("Código de licencia no válido.");
+        return;
+    }
+
+    licenciasEspecialesSP360.push({
+
+        id: Date.now(),
+
+        personaId,
+        fecha,
+        codigo,
+        motivo: motivo || "",
+
+        creadoEn: new Date().toISOString()
+
+    });
+
+    guardarLicenciasEspecialesSP360();
+
+}
+
+/* ==========================
+   COMPROBAR LICENCIA
+========================== */
+
+function tieneLicenciaEspecialSP360(
+    personaId,
+    fecha
+) {
+
+    return licenciasEspecialesSP360.some(
+        licencia => {
+
+            return (
+                licencia.personaId === personaId &&
+                licencia.fecha === fecha
+            );
+
+        }
+    );
+
+}
+
+/* ==========================
+   FRANCO PERSONAL BAGLEY
+   REGIMEN 6x2
+========================== */
+
+function calcularFrancoBagleySP360(
+    fecha,
+    fechaInicioCiclo
+) {
+
+    const inicio = new Date(
+        fechaInicioCiclo + "T12:00:00"
+    );
+
+    const actual = new Date(
+        fecha + "T12:00:00"
+    );
+
+    const diferenciaDias = Math.floor(
+        (actual - inicio) /
+        (1000 * 60 * 60 * 24)
+    );
+
+    const posicionCiclo =
+        ((diferenciaDias % 8) + 8) % 8;
+
+    return posicionCiclo >= 6;
+
+}
+
+/* ==========================
+   FRANCO PERSONAL SEGRUP
+   REGIMEN 7x1
+========================== */
+
+function calcularFrancoSegrupSP360(
+    fecha,
+    fechaInicioCiclo
+) {
+
+    const inicio = new Date(
+        fechaInicioCiclo + "T12:00:00"
+    );
+
+    const actual = new Date(
+        fecha + "T12:00:00"
+    );
+
+    const diferenciaDias = Math.floor(
+        (actual - inicio) /
+        (1000 * 60 * 60 * 24)
+    );
+
+    const posicionCiclo =
+        ((diferenciaDias % 8) + 8) % 8;
+
+    return posicionCiclo === 7;
+
+}
+
+/* ==========================
+   COMPROBAR DISPONIBILIDAD
+========================== */
+
+function estaDisponiblePlanific*dorSP360(
+    personaId,
+    fecha*) {
+
+    if (
+        estaDeVacaci*nesSP360(
+            personaId,
+ *          fecha
+        )
+    ) {
+*       return false;
+    }
+
+    if*(
+        tieneLicenciaEspecialSP360(
+            personaId,
+            fecha
+        )
+    ) {
+        return false;
+    }
+
+    return true;
+
+}
