@@ -55,19 +55,28 @@ function crearRegistroLibroGuardia({
 
         descripcion,
 
-        usuario:
+                usuario:
 
             usuario
 
             ||
 
             (
-                usuarioActivo
+                typeof usuarioActivo !== "undefined"
+                && usuarioActivo
                 ?
                 usuarioActivo.nombre
                 :
                 "Sistema"
-            )
+            ),
+
+        /* ==========================
+           TRAZABILIDAD DE EDICIONES
+        ========================== */
+
+        historialEdiciones: [],
+
+        ultimaEdicion: null
 
     });
 
