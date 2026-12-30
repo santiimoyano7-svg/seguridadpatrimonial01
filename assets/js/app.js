@@ -106,11 +106,24 @@ function loadModule(module) {
             break;
 
         case "guardia":
-            cargarModuloSimple(
-                "📖 Libro Guardia",
-                "Módulo en desarrollo"
-            );
-            break;
+
+    if (
+        typeof cargarModuloLibroGuardia ===
+        "function"
+    ) {
+
+        cargarModuloLibroGuardia();
+
+    } else {
+
+        cargarModuloSimple(
+            "📓 Libro de Guardia",
+            "Módulo no disponible"
+        );
+
+    }
+
+    break;
 
         case "alertas":
             cargarModuloSimple(
@@ -440,26 +453,6 @@ break;
             }
 
             break;
-          
-case "libroGuardia":
-
-    if (
-        typeof cargarModuloLibroGuardia ===
-        "function"
-    ) {
-
-        cargarModuloLibroGuardia();
-
-    } else {
-
-        cargarModuloSimple(
-            "📓 Libro de Guardia",
-            "Módulo en desarrollo"
-        );
-
-    }
-
-    break;
           
         default:
 
