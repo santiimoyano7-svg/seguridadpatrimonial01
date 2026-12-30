@@ -660,6 +660,19 @@ function verDetalleRegistroGuardia(id) {
 
         <br>
 
+${registro.modulo === "Manual" ? `
+
+    <button
+        class="btn btn-warning"
+        data-registro-id="${escaparHTML(registro.id)}"
+        onclick="abrirEdicionRegistroGuardia(this.dataset.registroId)">
+
+        ✏️ Editar registro
+
+    </button>
+
+` : ""}
+
         <button
             class="btn btn-primary"
             onclick="cargarModuloLibroGuardia()">
@@ -669,5 +682,242 @@ function verDetalleRegistroGuardia(id) {
         </button>
 
     `;
+
+}
+
+/* ==========================
+   EDITAR REGISTRO MANUAL
+========================== */
+
+function abrirEdicionRegistroGuardia(id) {
+
+    const registro = libroGuardiaSP360.find(
+        r => String(r.id) === String(id)
+    );
+
+    if (!registro) {
+        alert("No se encontró el registro.");
+        return;
+    }
+
+    // No permitir edición de registros automáticos
+    if (registro.modulo !== "Manual") {
+        alert("Los registros automáticos no pueden editarse.");
+        return;
+    }
+
+    const content = document.getElementById("content");
+
+    if (!content) return;
+
+    // Escapar contenido para evitar romper el HTML
+    const escaparHTML = valor =>
+        String(valor ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    content.innerHTML = `
+
+        <h2>
+            ✏️ Editar Registro Manual
+        </h2>
+
+        <div class="card">
+
+            <h3>
+                Información Original
+            </h3>
+
+            <p>
+                <strong>Fecha:</strong>
+                ${escaparHTML(registro.fecha || "-")}
+            </p>
+
+            <p>
+                <strong>Hora:</strong>
+                ${escaparHTML(registro.hora || "-")}
+            </p>
+
+            <p>
+                <strong>Usuario:</strong>
+                ${escaparHTML(registro.usuario || "Sistema")}
+            </p>
+
+        </div>
+
+        <br>
+
+        <div class="card">
+
+            <h3>
+                Modificar Información
+            </h3>
+
+            <label>
+                Título
+            </label>
+
+            <br>
+
+            <input
+                id="editar_titulo_guardia"
+                value="${escaparHTML(registro.titulo || "")}"
+                style="width:100%;">
+
+            <br><br>
+
+            <label>
+                Descripción
+            </label>
+
+            <br>
+
+            <textarea
+                id="editar_descripcion_guardia"
+                style="
+                    width:100%;
+                    min-height:150px;
+                ">${escaparHTML(registro.descripcion || "")}</textarea>
+
+            <br><br>
+
+            <label>
+                Motivo de la modificación
+            </label>
+
+            <br>
+
+            <textarea
+                id="motivo_edicion_guardia"
+                placeholder="Explique por qué se modifica este registro"
+                style="
+                    width:100%;
+                    min-height:100px;
+                "></textarea>
+
+        </div>
+
+        <br>
+
+        <button
+            class="btn btn-success"
+            data-registro-id="${escaparHTML(registro.id)}"
+            onclick="guardarEdicionRegistroGuardia(this.dataset.registroId)">
+
+            ✅ Guardar modificación
+
+        </button>
+
+        <button
+            class="btn btn-primary"
+            data-registro-id="${escaparHTML(registro.id)}"
+            onclick="verDetalleRegistroGuardia(this.dataset.registroId)">
+
+            ⬅ Cancelar
+
+        </button>
+
+    `;
+
+}
+
+/* ==========================
+   GUARDAR EDICION CON TRAZABILIDAD
+========================== */
+
+function guardarEdicionRegistroGuardia(id) {
+
+    const registro = libroGuardiaSP360.find(
+        r => String(r.id) === String(id)
+    );
+
+    if (!registro) {
+        alert("No se encontró el registro.");
+        return;
+    }
+
+    if (registro.modulo !== "Manual") {
+        alert("No se pueden modificar registros automáticos.");
+        return;
+    }
+
+    const tituloNuevo = document
+        .getElementById("editar_titulo_guardia")
+        .value.trim();
+
+    const descripcionNueva = document
+        .getElementById("editar_descripcion_guardia")
+        .value.trim();
+
+    const motivo = document
+        .getElementById("motivo_edicion_guardia")
+        .value.trim();
+
+    if (!tituloNuevo || !descripcionNueva || !motivo) {
+
+        alert("Complete todos los campos, incluido el motivo de modificación.");
+        return;
+
+    }
+
+    if (
+        tituloNuevo === (registro.titulo || "").trim() &&
+        descripcionNueva === (registro.descripcion || "").trim()
+    ) {
+        alert("No se detectaron cambios en el registro.");
+        return;
+    }
+
+    const ahora = new Date();
+
+    const usuario = (
+        typeof usuarioActivo !== "undefined" &&
+        usuarioActivo &&
+        usuarioActivo.nombre
+    )
+        ? usuarioActivo.nombre
+        : "Sistema";
+
+    // Compatibilidad con registros anteriores
+    if (!Array.isArray(registro.historialEdiciones)) {
+        registro.historialEdiciones = [];
+    }
+
+    const modificacion = {
+
+        fecha: ahora.toLocaleDateString("es-AR"),
+        hora: ahora.toLocaleTimeString("es-AR"),
+        usuario,
+        motivo,
+
+        tituloAnterior: registro.titulo || "",
+        descripcionAnterior: registro.descripcion || "",
+
+        tituloNuevo,
+        descripcionNueva
+
+    };
+
+    // Guardar la versión anterior antes de modificar
+    registro.historialEdiciones.push(modificacion);
+
+    // Actualizar únicamente los campos editables
+    registro.titulo = tituloNuevo;
+    registro.descripcion = descripcionNueva;
+
+    registro.ultimaEdicion = {
+        fecha: modificacion.fecha,
+        hora: modificacion.hora,
+        usuario
+    };
+
+    guardarLibroGuardia();
+
+    alert("Registro actualizado. La modificación quedó registrada en el historial.");
+
+    verDetalleRegistroGuardia(id);
 
 }
