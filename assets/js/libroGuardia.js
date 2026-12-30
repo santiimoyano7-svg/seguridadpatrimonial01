@@ -182,59 +182,46 @@ function cargarModuloLibroGuardia() {
 
         let registrosHTML = "";
 
-        registros
-            .slice()
-            .reverse()
-            .forEach(registro => {
+       registros
+    .slice()
+    .reverse()
+    .forEach(registro => {
 
-                registrosHTML += `
+        const escaparHTML = valor =>
+            String(valor ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
 
-                    <div class="card registro-guardia">
+        registrosHTML += `
 
-                        <strong>
-                            🕒 ${registro.hora || "-"}
-                        </strong>
+            <div class="card registro-guardia">
 
-                        <br><br>
+                <h3 style="
+                    margin: 0 0 15px 0;
+                    font-size: 16px;
+                ">
+                    📌 ${escaparHTML(registro.titulo || "Sin título")}
+                </h3>
 
-                        <strong>
-                            [${registro.modulo || "Manual"}]
-                        </strong>
+                <button
+                    class="btn btn-primary"
+                    data-registro-id="${escaparHTML(registro.id)}"
+                    onclick="verDetalleRegistroGuardia(this.dataset.registroId)">
 
-                        <br><br>
+                    👁 Ver detalle
 
-                        <strong>
-                            ${registro.titulo || "Sin título"}
-                        </strong>
+                </button>
 
-                        <hr>
+            </div>
 
-                        <div style="white-space: pre-wrap;">
-                            ${registro.descripcion || ""}
-                        </div>
+            <br>
 
-                        <br>
+        `;
 
-👤 ${registro.usuario || "Sistema"}
-
-<br><br>
-
-<button
-    class="btn btn-primary"
-    data-registro-id="${registro.id}"
-    onclick="verDetalleRegistroGuardia(this.dataset.registroId)">
-
-    👁 Ver detalle
-
-</button>
-
-</div>
-
-                    <br>
-
-                `;
-
-            });
+    });
 
         const fechaVisual = fecha
             ? fecha.split("-").reverse().join("/")
