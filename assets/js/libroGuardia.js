@@ -121,185 +121,231 @@ function obtenerEstadisticasLibroGuardia(){
 
 /* ==========================
    MODULO LIBRO DE GUARDIA
+   AGRUPACION POR FECHA
 ========================== */
 
-function cargarModuloLibroGuardia(){
+function cargarModuloLibroGuardia() {
 
-    const content =
-        document.getElementById(
-           "content"
-        );
+    const content = document.getElementById("content");
 
-    const estadisticas =
-        obtenerEstadisticasLibroGuardia();
+    const estadisticas = obtenerEstadisticasLibroGuardia();
 
-    let registros =
+    // Convertir fechas al formato YYYY-MM-DD
+    function normalizarFecha(fecha) {
 
-    libroGuardiaSP360
-    .slice()
-    .reverse();
+        if (!fecha) return "";
 
-let timeline = "";
+        const partes = String(fecha).split("/");
 
-    registros.forEach(
+        if (partes.length === 3) {
 
-        registro =>{
+            const dia = partes[0].padStart(2, "0");
+            const mes = partes[1].padStart(2, "0");
+            const anio = partes[2];
 
-            timeline += `
-
-               <div class="card">
-
-                   <strong>
-
-                       📅
-                       ${registro.fecha}
-
-                   </strong>
-
-                   <br>
-
-                    �
-                    ${registro.hora}
-
-                    <br><br>
-
-                   <strong>
-
-                      [${registro.modulo}]
-
-                    </strong>
-                    <br><br>
-
-                   ${registro.titulo}
-                    <hr>
-
-                   ${registro.descripcion}
-
-                    <br><br>
-
-                   👤
-                   ${registro.usuario}
-
-               </div>
-
-                <br>
-
-            `;
+            return `${anio}-${mes}-${dia}`;
 
         }
 
-    )
+        // Compatibilidad con fechas ISO
+        if (/^\d{4}-\d{2}-\d{2}/.test(fecha)) {
+            return fecha.substring(0, 10);
+        }
+
+        return "";
+    }
+
+    // Agrupar registros por fecha
+    const grupos = {};
+
+    libroGuardiaSP360.forEach(registro => {
+
+        const fecha = normalizarFecha(registro.fecha);
+
+        if (!grupos[fecha]) {
+            grupos[fecha] = [];
+        }
+
+        grupos[fecha].push(registro);
+
+    });
+
+    // Ordenar fechas de más reciente a más antigua
+    const fechasOrdenadas = Object.keys(grupos)
+        .sort((a, b) => b.localeCompare(a));
+
+    let timeline = "";
+
+    fechasOrdenadas.forEach(fecha => {
+
+        const registros = grupos[fecha];
+
+        let registrosHTML = "";
+
+        registros
+            .slice()
+            .reverse()
+            .forEach(registro => {
+
+                registrosHTML += `
+
+                    <div class="card registro-guardia">
+
+                        <strong>
+                            🕒 ${registro.hora || "-"}
+                        </strong>
+
+                        <br><br>
+
+                        <strong>
+                            [${registro.modulo || "Manual"}]
+                        </strong>
+
+                        <br><br>
+
+                        <strong>
+                            ${registro.titulo || "Sin título"}
+                        </strong>
+
+                        <hr>
+
+                        <div style="white-space: pre-wrap;">
+                            ${registro.descripcion || ""}
+                        </div>
+
+                        <br>
+
+                        👤 ${registro.usuario || "Sistema"}
+
+                    </div>
+
+                    <br>
+
+                `;
+
+            });
+
+        const fechaVisual = fecha
+            ? fecha.split("-").reverse().join("/")
+            : "Sin fecha";
+
+        timeline += `
+
+            <div
+                class="grupo-fecha-guardia"
+                data-fecha="${fecha}">
+
+                <h3>
+                    📅 ${fechaVisual}
+                </h3>
+
+                <br>
+
+                ${registrosHTML}
+
+            </div>
+
+        `;
+
+    });
 
     content.innerHTML = `
 
-       <h2>
+        <h2>
             📓 Libro de Guardia
         </h2>
 
         <div class="stats">
 
             <div class="stat">
-
                 <div class="stat-title">
-                   📋 Total
+                    📋 Total
                 </div>
-
-               <div class="stat-value">
+                <div class="stat-value">
                     ${estadisticas.total}
                 </div>
             </div>
 
             <div class="stat">
-
                 <div class="stat-title">
-                   📅 Hoy
+                    📅 Hoy
                 </div>
-
                 <div class="stat-value">
                     ${estadisticas.hoy}
                 </div>
-
             </div>
 
-           <div class="stat">
-
-               <div class="stat-title">
-                  🤖 Automáticos
-               </div>
-
-                <div class="stat-value">
-                   ${estadisticas.automaticos}
+            <div class="stat">
+                <div class="stat-title">
+                    🤖 Automáticos
                 </div>
-
-           </div>
+                <div class="stat-value">
+                    ${estadisticas.automaticos}
+                </div>
+            </div>
 
             <div class="stat">
-
                 <div class="stat-title">
-                    ✍ Manuales
+                    ✍️ Manuales
                 </div>
-
-               <div class="stat-value">
+                <div class="stat-value">
                     ${estadisticas.manuales}
                 </div>
-
             </div>
 
         </div>
 
         <br>
 
-<div class="card">
+        <div class="card">
 
-    <button
-        class="btn btn-success"
-        onclick="
-            abrirNuevoRegistroGuardia()
-        ">
+            <button
+                class="btn btn-success"
+                onclick="abrirNuevoRegistroGuardia()">
 
-        ➕ Nuevo Registro
+                ➕ Nuevo Registro
 
-    </button>
-
-    <br><br>
-
-    <input
-        id="buscar_guardia"
-        placeholder="Buscar registros"
-        onkeyup="
-            filtrarLibroGuardia()
-        ">
-
-</div>
-
-<br>
-
-    onclick="
-        abrirNuevoRegistroGuardia()
-    ">
-
-    ➕ Nuevo Registro
-
-</button>
+            </button>
 
             <br><br>
 
-           <input
+            <label>
+                📅 Filtrar por fecha:
+            </label>
+
+            <input
+                type="date"
+                id="filtro_fecha_guardia"
+                onchange="filtrarLibroGuardia()">
+
+            <br><br>
+
+            <input
                 id="buscar_guardia"
-                placeholder="
-Buscar registros"
-               onkeyup="
-                filtrarLibroGuardia()
-                ">
+                placeholder="Buscar registros"
+                onkeyup="filtrarLibroGuardia()">
+
+            <br><br>
+
+            <button
+                class="btn btn-primary"
+                onclick="limpiarFiltrosLibroGuardia()">
+
+                🔄 Limpiar filtros
+
+            </button>
 
         </div>
 
         <br>
 
-        <div
-            id="timeline_guardia">
+        <div id="timeline_guardia">
 
-            ${timeline}
+            ${timeline || `
+                <div class="card">
+                    No existen registros en el Libro de Guardia.
+                </div>
+            `}
 
         </div>
 
@@ -415,47 +461,84 @@ function guardarRegistroManual(){
 }
 
 /* ==========================
-   FILTRAR
+   FILTROS LIBRO DE GUARDIA
 ========================== */
 
-function filtrarLibroGuardia(){
+function filtrarLibroGuardia() {
 
-    const texto =
-
-        document
-        .getElementById(
-            "buscar_guardia"
-        )
+    const texto = document
+        .getElementById("buscar_guardia")
         .value
+        .trim()
         .toUpperCase();
 
-    const cards =
+    const fecha = document
+        .getElementById("filtro_fecha_guardia")
+        .value;
 
-        document.querySelectorAll(
-            "#timeline_guardia .card"
+    const grupos = document.querySelectorAll(
+        "#timeline_guardia .grupo-fecha-guardia"
+    );
+
+    grupos.forEach(grupo => {
+
+        const fechaGrupo = grupo.dataset.fecha;
+
+        const coincideFecha =
+            fecha === "" || fecha === fechaGrupo;
+
+        let registrosVisibles = 0;
+
+        const registros = grupo.querySelectorAll(
+            ".registro-guardia"
         );
 
-    cards.forEach(
+        registros.forEach(registro => {
 
-        card => {
+            const coincideTexto = registro.innerText
+                .toUpperCase()
+                .includes(texto);
 
-            const contenido =
+            const mostrar = coincideFecha && coincideTexto;
 
-                card.innerText
-                .toUpperCase();
+            registro.style.display = mostrar ? "" : "none";
 
-            card.style.display =
+            // Ocultar también el salto de línea asociado
+            if (
+                registro.nextElementSibling &&
+                registro.nextElementSibling.tagName === "BR"
+            ) {
+                registro.nextElementSibling.style.display =
+                    mostrar ? "" : "none";
+            }
 
-                contenido.includes(
-                    texto
-                )
+            if (mostrar) {
+                registrosVisibles++;
+            }
 
-                ? ""
+        });
 
-                : "none";
+        grupo.style.display =
+            registrosVisibles > 0 ? "" : "none";
 
-        }
+    });
 
-    );
+}
+
+/* ==========================
+   LIMPIAR FILTROS
+========================== */
+
+function limpiarFiltrosLibroGuardia() {
+
+    document.getElementById(
+        "filtro_fecha_guardia"
+    ).value = "";
+
+    document.getElementById(
+        "buscar_guardia"
+    ).value = "";
+
+    filtrarLibroGuardia();
 
 }
