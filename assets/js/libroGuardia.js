@@ -215,9 +215,20 @@ function cargarModuloLibroGuardia() {
 
                         <br>
 
-                        👤 ${registro.usuario || "Sistema"}
+👤 ${registro.usuario || "Sistema"}
 
-                    </div>
+<br><br>
+
+<button
+    class="btn btn-primary"
+    data-registro-id="${registro.id}"
+    onclick="verDetalleRegistroGuardia(this.dataset.registroId)">
+
+    👁 Ver detalle
+
+</button>
+
+</div>
 
                     <br>
 
@@ -540,5 +551,127 @@ function limpiarFiltrosLibroGuardia() {
     ).value = "";
 
     filtrarLibroGuardia();
+
+}
+
+/* ==========================
+   DETALLE REGISTRO LIBRO GUARDIA
+========================== */
+
+function verDetalleRegistroGuardia(id) {
+
+    const registro = libroGuardiaSP360.find(
+        r => String(r.id) === String(id)
+    );
+
+    if (!registro) {
+        alert("No se encontró el registro solicitado.");
+        return;
+    }
+
+    const content = document.getElementById("content");
+
+    if (!content) {
+        return;
+    }
+
+    // Evitar que el contenido del registro
+    // sea interpretado como HTML.
+    const escaparHTML = valor => {
+
+        return String(valor ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    };
+
+    content.innerHTML = `
+
+        <h2>
+            📓 Detalle del Registro
+        </h2>
+
+        <div class="card">
+
+            <h3>
+                ${escaparHTML(registro.titulo || "Sin título")}
+            </h3>
+
+            <br>
+
+            <strong>
+                Identificador:
+            </strong>
+
+            ${escaparHTML(registro.id || "-")}
+
+            <br><br>
+
+            <strong>
+                Fecha:
+            </strong>
+
+            ${escaparHTML(registro.fecha || "-")}
+
+            <br><br>
+
+            <strong>
+                Hora:
+            </strong>
+
+            ${escaparHTML(registro.hora || "-")}
+
+            <br><br>
+
+            <strong>
+                Módulo de origen:
+            </strong>
+
+            ${escaparHTML(registro.modulo || "Manual")}
+
+            <br><br>
+
+            <strong>
+                Usuario:
+            </strong>
+
+            ${escaparHTML(registro.usuario || "Sistema")}
+
+        </div>
+
+        <br>
+
+        <div class="card">
+
+            <h3>
+                📋 Descripción del Registro
+            </h3>
+
+            <br>
+
+            <div style="
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                line-height: 1.6;
+            ">
+                ${escaparHTML(registro.descripcion || "Sin descripción")}
+            </div>
+
+        </div>
+
+        <br>
+
+        <button
+            class="btn btn-primary"
+            onclick="cargarModuloLibroGuardia()">
+
+            ⬅ Volver al Libro de Guardia
+
+        </button>
+
+    `;
 
 }
