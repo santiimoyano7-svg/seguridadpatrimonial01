@@ -673,6 +673,19 @@ ${registro.modulo === "Manual" ? `
 
 ` : ""}
 
+${registro.modulo === "Manual" ? `
+
+    <button
+        class="btn btn-primary"
+        data-registro-id="${escaparHTML(registro.id)}"
+        onclick="verHistorialEdicionesGuardia(this.dataset.registroId)">
+
+        📜 Historial de modificaciones
+
+    </button>
+
+` : ""}
+
         <button
             class="btn btn-primary"
             onclick="cargarModuloLibroGuardia()">
@@ -919,5 +932,174 @@ function guardarEdicionRegistroGuardia(id) {
     alert("Registro actualizado. La modificación quedó registrada en el historial.");
 
     verDetalleRegistroGuardia(id);
+
+}
+
+/* ==========================
+   HISTORIAL DE MODIFICACIONES
+   LIBRO DE GUARDIA
+========================== */
+
+function verHistorialEdicionesGuardia(id) {
+
+    const registro = libroGuardiaSP360.find(
+        r => String(r.id) === String(id)
+    );
+
+    if (!registro) {
+        alert("No se encontró el registro.");
+        return;
+    }
+
+    if (registro.modulo !== "Manual") {
+        alert("Este registro no permite modificaciones.");
+        return;
+    }
+
+    const content = document.getElementById("content");
+
+    if (!content) return;
+
+    const escaparHTML = valor =>
+        String(valor ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    const historial = Array.isArray(registro.historialEdiciones)
+        ? registro.historialEdiciones
+        : [];
+
+    let historialHTML = "";
+
+    if (historial.length === 0) {
+
+        historialHTML = `
+
+            <div class="card">
+                Este registro todavía no tiene modificaciones.
+            </div>
+
+        `;
+
+    } else {
+
+        historial
+            .slice()
+            .reverse()
+            .forEach((edicion, indice) => {
+
+                historialHTML += `
+
+                    <div class="card">
+
+                        <h3>
+                            📝 Modificación ${
+                                historial.length - indice
+                            }
+                        </h3>
+
+                        <p>
+                            <strong>Fecha:</strong>
+                            ${escaparHTML(edicion.fecha)}
+                        </p>
+
+                        <p>
+                            <strong>Hora:</strong>
+                            ${escaparHTML(edicion.hora)}
+                        </p>
+
+                        <p>
+                            <strong>Usuario:</strong>
+                            ${escaparHTML(edicion.usuario)}
+                        </p>
+
+                        <p>
+                            <strong>Motivo:</strong>
+                            ${escaparHTML(edicion.motivo)}
+                        </p>
+
+                        <hr>
+
+                        <h4>
+                            📄 Información anterior
+                        </h4>
+
+                        <p>
+                            <strong>Título:</strong>
+                            ${escaparHTML(edicion.tituloAnterior)}
+                        </p>
+
+                        <p style="white-space:pre-wrap;">
+                            <strong>Descripción:</strong><br>
+                            ${escaparHTML(edicion.descripcionAnterior)}
+                        </p>
+
+                        <hr>
+
+                        <h4>
+                            ✅ Información modificada
+                        </h4>
+
+                        <p>
+                            <strong>Título:</strong>
+                            ${escaparHTML(edicion.tituloNuevo)}
+                        </p>
+
+                        <p style="white-space:pre-wrap;">
+                            <strong>Descripción:</strong><br>
+                            ${escaparHTML(edicion.descripcionNueva)}
+                        </p>
+
+                    </div>
+
+                    <br>
+
+                `;
+
+            });
+
+    }
+
+    content.innerHTML = `
+
+        <h2>
+            📜 Historial de modificaciones
+        </h2>
+
+        <div class="card">
+
+            <h3>
+                ${escaparHTML(registro.titulo || "Sin título")}
+            </h3>
+
+            <p>
+                <strong>Identificador:</strong>
+                ${escaparHTML(registro.id)}
+            </p>
+
+            <p>
+                <strong>Total de modificaciones:</strong>
+                ${historial.length}
+            </p>
+
+        </div>
+
+        <br>
+
+        ${historialHTML}
+
+        <button
+            class="btn btn-primary"
+            data-registro-id="${escaparHTML(registro.id)}"
+            onclick="verDetalleRegistroGuardia(this.dataset.registroId)">
+
+            ⬅ Volver al detalle
+
+        </button>
+
+    `;
 
 }
